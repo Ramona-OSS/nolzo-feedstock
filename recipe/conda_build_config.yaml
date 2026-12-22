@@ -1,4 +1,2 @@
 channel_targets:
   - ramonaoptics main
-channel_sources:
-  - conda-forge
