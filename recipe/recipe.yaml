@@ -1,0 +1,41 @@
+schema_version: 1
+
+context:
+  version: "1.0.0"
+
+package:
+  name: nolzo
+  version: ${{ version }}
+
+build:
+  number: 0
+  noarch: generic
+
+requirements:
+  run_constraints:
+    # No version of lzo satisfies this, so lzo cannot be installed next to nolzo.
+    - lzo <0a0
+
+tests:
+  # conda-forge builds libarchive with lzo (gpl_*) and without it (lgpl_*). The gpl
+  # build has the higher build number, so the solver takes it unless lzo is excluded.
+  - requirements:
+      run:
+        - libarchive
+    script:
+      - ls "${PREFIX}"/conda-meta/libarchive-*-lgpl_*.json
+      - if ls "${PREFIX}"/conda-meta/lzo-*.json; then exit 1; fi
+
+about:
+  homepage: https://github.com/Ramona-OSS/nolzo-feedstock
+  summary: Prevents the installation of lzo, which is licensed under the GPL
+  description: |
+    An empty package that conflicts with every version of lzo. Install it to make the
+    solver choose builds that do not depend on lzo, such as the lgpl build of
+    libarchive. It does not detect copies of LZO bundled inside other packages.
+  license: BSD-3-Clause
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - hmaarrfk
